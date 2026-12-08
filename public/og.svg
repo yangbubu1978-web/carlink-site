@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="ogTitle ogDesc">
+  <title id="ogTitle">藍牙車聯助手 — 上車自動開 App，下車自動記車位</title>
+  <desc id="ogDesc">Android 免費 App 的社群分享卡，純線條手機插圖搭配地圖釘與藍牙符號。</desc>
+
+  <!-- 紙底 -->
+  <rect width="1200" height="630" fill="#F2F7F0"/>
+
+  <!-- ============ 左側文字 ============ -->
+  <rect x="100" y="168" width="88" height="5" rx="2.5" fill="#92BE05"/>
+
+  <text x="100" y="274" font-family="'PingFang TC','Noto Sans TC',sans-serif" font-size="88" font-weight="700" fill="#093F59" letter-spacing="2">藍牙車聯助手</text>
+
+  <text x="100" y="360" font-family="'PingFang TC','Noto Sans TC',sans-serif" font-size="34" font-weight="400" fill="#103A46" letter-spacing="1">上車自動開 App</text>
+  <text x="100" y="404" font-family="'PingFang TC','Noto Sans TC',sans-serif" font-size="34" font-weight="400" fill="#103A46" letter-spacing="1">下車自動記車位</text>
+
+  <text x="100" y="460" font-family="'PingFang TC','Noto Sans TC',sans-serif" font-size="21" font-weight="400" fill="#52646B" letter-spacing="0.8">Android · 免費 · 資料只存本機</text>
+
+  <!-- ============ 右側手機（純線條） ============ -->
+  <g transform="translate(952,315) scale(1.0) translate(-952,-315)">
+  <!-- 側鍵 -->
+  <rect x="822" y="186" width="4" height="52" rx="2" fill="#05628A"/>
+  <rect x="1077" y="212" width="4" height="88" rx="2" fill="#05628A"/>
+
+  <!-- 機身 -->
+  <rect x="828" y="76" width="248" height="478" rx="38" fill="#FFFFFF" stroke="#05628A" stroke-width="3.5"/>
+
+  <!-- 螢幕 -->
+  <rect x="842" y="90" width="220" height="450" rx="26" fill="#F2F7F0" stroke="#B9C6AE" stroke-width="1"/>
+
+  <!-- 聽筒 -->
+  <rect x="926" y="104" width="52" height="7" rx="3.5" fill="#B9C6AE"/>
+
+  <!-- 藍牙符號 -->
+  <g transform="translate(915,176) scale(0.74)" fill="none" stroke="#05628A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M50 6 V94"/>
+    <path d="M50 6 L78 27 L22 69"/>
+    <path d="M50 94 L78 73 L22 31"/>
+  </g>
+
+  <!-- 連線：由藍牙垂直落到地圖釘頂點 -->
+  <path d="M952 250 V 355"
+        fill="none" stroke="#05628A" stroke-opacity="0.5" stroke-width="3.2" stroke-dasharray="7 9" stroke-linecap="round"/>
+
+  <!-- 地圖釘 -->
+  <g transform="translate(952,457) scale(1)">
+    <path d="M0 0 C -22 -30 -36 -44 -36 -62 A 36 36 0 1 1 36 -62 C 36 -44 22 -30 0 0 Z" fill="#FFFFFF" stroke="#05628A" stroke-width="6" stroke-linejoin="round"/>
+    <circle cx="0" cy="-62" r="13" fill="#92BE05"/>
+  </g>
+
+  <!-- Home indicator -->
+  <rect x="920" y="514" width="64" height="4" rx="2" fill="#B9C6AE"/>
+  </g>
+</svg>

@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>藍牙車聯助手 — 上車不用開 App，下車不用記車位</title>
+<meta name="description" content="一支 588 KB 的 Android 小工具。連上車機藍牙自動開啟你指定的 App，下車藍牙斷線自動記住停車位置。免帳號、無廣告，資料只留在手機裡。">
+<meta property="og:title" content="藍牙車聯助手 — 上車不用開 App，下車不用記車位">
+<meta property="og:description" content="連上車機藍牙自動開 App，下車自動記住停車位置。Android 8.0 以上，免帳號、無廣告，資料只存本機。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://carlink-site.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F2F7F0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* ── 設計權杖：沿用 App 內部的日系「和モダン」色票 ───────────────── */
+:root{
+  --paper:#F2F7F0;
+  --card:#FFFFFF;
+  --line:#DDE4D6;
+  --line-strong:#B9C6AE;
+  --ink:#103A46;
+  --ink-2:#52646B;
+  --accent:#05628A;
+  --accent-deep:#093F59;
+  --accent-wash:#E6F0EC;
+  --lime:#92BE05;
+  --lime-ink:#0B2A33;
+  --warn:#A32A22;
+  --warn-wash:#FCEAEA;
+
+  --r-card:20px;
+  --r-pill:999px;
+  --measure:64ch;
+
+  --step: clamp(52px, 7vw, 88px);   /* 區塊上下留白節奏 */
+  --pad: clamp(20px, 4vw, 40px);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation:none!important; transition:none!important}
+}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16.5px;
+  line-height:1.85;
+  text-wrap:pretty;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%; height:auto; display:block}
+a{color:var(--accent); text-underline-offset:3px}
+h1,h2,h3,h4{margin:0; line-height:1.32; letter-spacing:.01em; font-weight:600}
+p{margin:0}
+ul,ol{margin:0; padding:0}
+
+.wrap{max-width:1080px; margin:0 auto; padding:0 var(--pad)}
+.narrow{max-width:760px}
+
+/* ── 共用元件 ─────────────────────────────────────────────── */
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:13.5px; font-weight:600; letter-spacing:.14em;
+  color:var(--accent);
+  text-transform:none;
+}
+.eyebrow::before{
+  content:""; width:22px; height:1.5px; background:var(--accent); display:block;
+}
+.h2{
+  font-size:clamp(25px, 3.4vw, 36px);
+  letter-spacing:.04em;
+  line-height:1.42;
+  text-wrap:balance;
+}
+.lede{font-size:clamp(16px,1.6vw,18px); color:var(--ink-2); line-height:1.9; max-width:var(--measure)}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--r-card);
+}
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:56px; padding:0 30px;
+  border-radius:var(--r-pill);
+  background:var(--accent);
+  color:#fff; text-decoration:none;
+  font-size:17px; font-weight:600; letter-spacing:.03em;
+  border:1px solid transparent;
+  transition:transform .16s ease, background-color .16s ease;
+}
+.btn:hover{background:#044E6E}
+.btn:active{transform:scale(.985)}
+.btn .btn-sub{font-size:12.5px; font-weight:500; opacity:.82; letter-spacing:0}
+
+.btn-ghost{
+  background:transparent; color:var(--accent);
+  border:1px solid var(--line-strong);
+  min-height:48px; padding:0 22px; font-size:15.5px;
+}
+.btn-ghost:hover{background:var(--accent-wash)}
+
+.chip{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:4px 12px; border-radius:var(--r-pill);
+  font-size:13px; font-weight:600; line-height:1.7;
+  background:var(--accent-wash); color:var(--accent-deep);
+}
+
+/* ── 導覽 ─────────────────────────────────────────────────── */
+.site-head{
+  position:sticky; top:0; z-index:40;
+  background:rgba(242,247,240,.92);
+  backdrop-filter:saturate(160%) blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.site-head .wrap{
+  display:flex; align-items:center; justify-content:space-between;
+  min-height:66px; gap:16px;
+}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); font-weight:600; letter-spacing:.02em; padding:8px 0}
+.brand svg{flex:none}
+.brand span{font-size:16.5px}
+.head-links{display:none; gap:26px; font-size:14.5px; color:var(--ink-2)}
+.head-links a{color:inherit; text-decoration:none; display:inline-block; padding:10px 0}
+.head-links a:hover{color:var(--accent)}
+.head-cta{
+  display:inline-flex; align-items:center; min-height:40px; padding:0 18px;
+  border-radius:var(--r-pill); background:var(--accent); color:#fff;
+  text-decoration:none; font-size:14px; font-weight:600; white-space:nowrap;
+}
+@media (min-width:820px){ .head-links{display:flex} }
+
+/* ── Hero ─────────────────────────────────────────────────── */
+.hero{padding:clamp(44px,7vw,88px) 0 clamp(40px,6vw,72px)}
+.hero-grid{
+  display:grid; gap:clamp(28px,5vw,56px);
+  grid-template-columns:1fr;
+  align-items:center;
+}
+@media (min-width:900px){
+  .hero-grid{grid-template-columns:1.08fr .92fr}
+}
+.hero h1{
+  font-size:clamp(32px, 4.6vw, 50px);
+  letter-spacing:.035em;
+  line-height:1.34;
+  margin-top:18px;
+  text-wrap:balance;
+}
+.hero h1 em{
+  font-style:normal; color:var(--accent);
+  /* 底線用內陰影模擬手繪感，不用圖片 */
+  background:linear-gradient(transparent 76%, rgba(146,190,5,.28) 76%);
+}
+.hero .lede{margin-top:20px}
+.hero-cta{margin-top:32px; display:flex; flex-wrap:wrap; align-items:center; gap:16px}
+.hero-meta{
+  margin-top:20px; display:grid; grid-template-columns:1fr 1fr; gap:8px 16px;
+  font-size:13.5px; color:var(--ink-2); letter-spacing:.02em;
+}
+@media (min-width:480px){
+  .hero-meta{display:flex; flex-wrap:wrap; gap:8px 18px}
+}
+.hero-meta span{display:inline-flex; align-items:center; gap:7px}
+.hero-meta span::before{
+  content:""; width:5px; height:5px; border-radius:50%;
+  background:var(--line-strong); flex:none;
+}
+
+.phone{
+  justify-self:center;
+  width:min(100%, 330px);
+  padding:10px;
+  background:#fff;
+  border:1px solid var(--line-strong);
+  border-radius:34px;
+  box-shadow:0 18px 48px -28px rgba(16,58,70,.45);
+}
+.phone img{border-radius:25px}
+
+/* ── 章節骨架 ─────────────────────────────────────────────── */
+.section{padding:var(--step) 0}
+.section + .section{border-top:1px solid var(--line)}
+section[id], .download{scroll-margin-top:88px}
+.section-head{max-width:var(--measure)}
+.section-head .h2{margin-top:14px}
+.section-head .lede{margin-top:16px}
+
+/* ── 三個時刻 ─────────────────────────────────────────────── */
+.moment{
+  display:grid; gap:clamp(22px,4vw,44px);
+  grid-template-columns:1fr;
+  align-items:center;
+  margin-top:clamp(34px,4vw,52px);
+}
+@media (min-width:860px){
+  .moment{grid-template-columns:1fr 1fr}
+  .moment.flip .moment-media{order:-1}
+}
+.moment-num{
+  font-size:13px; font-weight:700; letter-spacing:.18em; color:var(--accent);
+}
+.moment h3{font-size:clamp(22px,2.6vw,28px); margin-top:10px; letter-spacing:.03em}
+.moment p{margin-top:14px; color:var(--ink-2); max-width:52ch}
+.tiny-note{font-size:13px; color:var(--ink-2); margin-top:12px; line-height:1.75; padding-left:12px; border-left:2px solid var(--line-strong)}
+.steps{margin-top:22px; display:grid; gap:12px; counter-reset:s}
+.steps li{
+  list-style:none; display:grid; grid-template-columns:30px 1fr; gap:12px;
+  font-size:15.5px; color:var(--ink); line-height:1.7;
+}
+.steps li::before{
+  counter-increment:s; content:counter(s);
+  width:28px; height:28px; border-radius:50%;
+  background:var(--accent-wash); color:var(--accent-deep);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13.5px; font-weight:700;
+}
+.steps b{font-weight:600}
+.moment-media{justify-self:center}
+.moment-media .phone{width:min(100%,300px)}
+
+/* 時間軸：下車流程的機制示意（取代第二張重複截圖） */
+.timeline{
+  list-style:none; display:grid; gap:0; width:min(100%,420px);
+  position:relative;
+}
+.timeline li{
+  display:grid; grid-template-columns:26px 1fr; gap:16px;
+  padding:0 0 26px; position:relative;
+}
+.timeline li::before{
+  content:""; position:absolute; left:12px; top:32px; bottom:-6px;
+  width:1px; background:var(--line-strong);
+}
+.timeline li:last-child::before{display:none}
+.t-mark{
+  width:25px; height:25px; border-radius:50%;
+  background:var(--paper); border:1.5px solid var(--accent);
+  position:relative; z-index:1; margin-top:2px;
+  display:flex; align-items:center; justify-content:center;
+}
+.t-mark::after{
+  content:""; width:9px; height:9px; border-radius:50%; background:var(--accent);
+}
+.timeline li.is-final .t-mark{border-color:var(--lime); box-shadow:0 0 0 3px rgba(146,190,5,.16)}
+.timeline li.is-final .t-mark::after{background:var(--lime)}
+.t-when{font-size:13px; font-weight:700; letter-spacing:.1em; color:var(--accent)}
+.t-what{font-size:14.5px; color:var(--ink-2); margin-top:4px; line-height:1.85}
+
+.note{
+  margin-top:22px; padding:16px 18px;
+  background:var(--accent-wash); border-radius:14px;
+  font-size:14.5px; color:var(--accent-deep); line-height:1.75;
+}
+.note.warn{background:var(--warn-wash); color:var(--warn)}
+
+/* ── 功能格 ───────────────────────────────────────────────── */
+.grid-3{display:grid; gap:16px; grid-template-columns:1fr; margin-top:36px}
+@media (min-width:640px){ .grid-3{grid-template-columns:1fr 1fr} }
+@media (min-width:960px){ .grid-3{grid-template-columns:repeat(3,1fr)} }
+.feature{padding:26px 24px 28px}
+.feature .ico{
+  width:40px; height:40px; border-radius:12px;
+  background:var(--accent-wash); color:var(--accent);
+  display:flex; align-items:center; justify-content:center;
+}
+.feature h3{font-size:17px; margin-top:16px; letter-spacing:.02em}
+.feature p{font-size:14.5px; color:var(--ink-2); margin-top:8px; line-height:1.75}
+
+/* ── 規格列 ───────────────────────────────────────────────── */
+.specs{
+  margin-top:36px; display:grid; gap:0;
+  grid-template-columns:1fr;
+  border:1px solid var(--line-strong); border-radius:var(--r-card); overflow:hidden;
+  background:var(--card);
+}
+@media (min-width:720px){ .specs{grid-template-columns:1fr 1fr} }
+.spec{
+  display:flex; align-items:baseline; justify-content:space-between; gap:16px;
+  padding:16px 22px; border-bottom:1px solid var(--line);
+}
+.spec:nth-child(odd){border-right:0}
+@media (min-width:720px){ .spec:nth-child(odd){border-right:1px solid var(--line)} }
+.spec:last-child, .spec:nth-last-child(2):nth-child(odd){border-bottom:0}
+.spec dt{font-size:14px; color:var(--ink-2); letter-spacing:.02em}
+.spec dd{margin:0; font-size:15.5px; font-weight:600; letter-spacing:.02em}
+.spec dd.good{color:#0F5136}
+
+/* ── 安裝步驟 ─────────────────────────────────────────────── */
+.install{counter-reset:i; display:grid; gap:14px; margin-top:36px}
+.install li{
+  list-style:none; position:relative;
+  padding:24px 24px 24px 66px;
+  background:var(--card); border:1px solid var(--line); border-radius:16px;
+}
+.install li::before{
+  counter-increment:i; content:counter(i,decimal-leading-zero);
+  position:absolute; left:22px; top:24px;
+  font-size:15px; font-weight:700; color:var(--accent);
+  letter-spacing:.04em;
+}
+.install h3{font-size:16.5px; letter-spacing:.02em}
+.install p{font-size:14.5px; color:var(--ink-2); margin-top:8px; line-height:1.8}
+.install p + p{margin-top:6px}
+
+/* ── 權限表 ───────────────────────────────────────────────── */
+.perm-table{
+  margin-top:28px; width:100%; border-collapse:collapse; font-size:14.5px;
+  background:var(--card); border:1px solid var(--line-strong); border-radius:var(--r-card);
+  overflow:hidden;
+}
+.perm-table th,.perm-table td{
+  padding:14px 18px; text-align:left; border-bottom:1px solid var(--line);
+  vertical-align:top; line-height:1.72;
+}
+.perm-table thead th{
+  background:var(--accent-wash); color:var(--accent-deep);
+  font-size:13.5px; letter-spacing:.06em; font-weight:600;
+}
+.perm-table tr:last-child td{border-bottom:0}
+.perm-table td:first-child{font-weight:600; white-space:nowrap}
+.perm-table td{color:var(--ink-2)}
+.perm-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+
+/* 手機：三欄表改成堆疊卡片，避免每欄只剩 7 個字寬 */
+@media (max-width:640px){
+  .perm-table{border:0; background:transparent; display:block}
+  .perm-table thead{display:none}
+  .perm-table tbody, .perm-table tr, .perm-table td{display:block; width:auto}
+  .perm-table tr{
+    background:var(--card); border:1px solid var(--line-strong);
+    border-radius:16px; padding:18px 20px; margin-bottom:12px;
+  }
+  .perm-table tr:last-child{margin-bottom:0}
+  .perm-table td{border:0; padding:0; white-space:normal}
+  .perm-table td:first-child{font-size:16px; color:var(--ink); margin-bottom:8px; white-space:normal}
+  .perm-table td + td{margin-top:6px; font-size:14px; line-height:1.75; display:grid; grid-template-columns:76px 1fr; gap:8px}
+  .perm-table td + td::before{content:attr(data-label); color:var(--accent-deep); font-weight:600; font-size:13px; letter-spacing:.04em}
+}
+
+/* ── FAQ ──────────────────────────────────────────────────── */
+.faq{margin-top:32px; display:grid; gap:0; border-top:1px solid var(--line-strong)}
+.faq details{border-bottom:1px solid var(--line-strong)}
+.faq summary{
+  cursor:pointer; list-style:none;
+  display:flex; align-items:flex-start; justify-content:space-between; gap:20px;
+  padding:20px 4px; font-size:16.5px; font-weight:600; letter-spacing:.02em;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .plus{
+  flex:none; width:22px; height:22px; position:relative; margin-top:4px;
+}
+.faq summary .plus::before,
+.faq summary .plus::after{
+  content:""; position:absolute; background:var(--accent); border-radius:2px;
+  transition:transform .2s ease;
+}
+.faq summary .plus::before{left:0; top:10px; width:22px; height:2px}
+.faq summary .plus::after{left:10px; top:0; width:2px; height:22px}
+.faq details[open] summary .plus::after{transform:scaleY(0)}
+.faq .answer{padding:0 34px 24px 4px; color:var(--ink-2); font-size:15px; line-height:1.9; max-width:var(--measure)}
+.faq .answer p + p{margin-top:12px}
+
+/* ── 限制 ─────────────────────────────────────────────────── */
+.limits{margin-top:28px; display:grid; gap:10px; padding:0; list-style:none}
+.limits li{
+  display:grid; grid-template-columns:22px 1fr; gap:12px;
+  font-size:14.5px; color:var(--ink-2); line-height:1.8;
+  padding:14px 0; border-bottom:1px solid var(--line);
+}
+.limits li:last-child{border-bottom:0}
+.limits svg{color:var(--warn); margin-top:5px}
+
+/* ── 下載區 ───────────────────────────────────────────────── */
+.download{
+  margin:var(--step) 0;
+  padding:clamp(34px,5vw,58px) clamp(30px,5vw,58px) clamp(40px,6vw,64px);
+  background:var(--accent-deep);
+  border-radius:26px;
+  color:#EAF2F0;
+  display:grid; gap:28px;
+  grid-template-columns:1fr;
+  align-items:center;
+}
+@media (min-width:820px){ .download{grid-template-columns:1.15fr .85fr} }
+.download h2{font-size:clamp(24px,3vw,32px); color:#fff; letter-spacing:.04em; text-wrap:balance}
+.download p{margin-top:14px; font-size:15px; color:#CFE0E4; line-height:1.85; max-width:46ch; text-wrap:balance}
+.download .btn{background:var(--lime); color:var(--lime-ink); min-height:58px}
+.download .btn:hover{background:#A2CE0F}
+.dl-source{font-size:12.5px; color:#9FB9BF; margin-top:12px; letter-spacing:.02em}
+.dl-facts{display:grid; gap:10px; font-size:13.5px; color:#BFD3D8}
+.dl-facts div{display:flex; justify-content:space-between; gap:16px; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.14)}
+.dl-facts b{color:#fff; font-weight:600}
+
+/* ── 頁尾 ─────────────────────────────────────────────────── */
+.site-foot{
+  border-top:1px solid var(--line-strong);
+  padding:36px 0 48px;
+  font-size:13.5px; color:var(--ink-2); line-height:1.9;
+}
+.site-foot .wrap{display:grid; gap:18px}
+@media (min-width:760px){ .site-foot .wrap{grid-template-columns:1fr auto; align-items:end} }
+.site-foot a{color:var(--ink-2); display:inline-block; padding:8px 0}
+
+.sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <rect width="26" height="26" rx="8" fill="#05628A"/>
+        <path d="M13 6.6c1.5 0 2.7 1.2 2.7 2.7 0 1.9-2.7 4.9-2.7 4.9s-2.7-3-2.7-4.9c0-1.5 1.2-2.7 2.7-2.7z" fill="#fff"/>
+        <path d="M8.2 16.4c1.3 1.4 3 2.1 4.8 2.1s3.5-.7 4.8-2.1" stroke="#92BE05" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+      </svg>
+      <span>藍牙車聯助手</span>
+    </a>
+    <nav class="head-links" aria-label="頁面導覽">
+      <a href="#drive">上車</a>
+      <a href="#park">下車</a>
+      <a href="#basement">地下室</a>
+      <a href="#install">安裝</a>
+      <a href="#faq">常見問題</a>
+    </nav>
+    <a class="head-cta" href="https://drive.google.com/file/d/1sfWupfO9xMBfJqG8r-7GAT2kXfRahX_C/view?usp=drive_link" target="_blank" rel="noopener">下載 APK</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ── Hero ─────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Android · 自製工具 · 無廣告</p>
+        <h1>上車不用開 App<br>下車不用記<em>車位</em></h1>
+        <p class="lede">
+          手機連上車機藍牙，它照你排好的順序把測速、音樂、導航叫出來；
+          藍牙斷線，它替你記住車停在哪裡。只做這兩件事，但都落在剛好的時機點。
+        </p>
+        <div class="hero-cta">
+          <a class="btn" href="https://drive.google.com/file/d/1sfWupfO9xMBfJqG8r-7GAT2kXfRahX_C/view?usp=drive_link" target="_blank" rel="noopener">
+            下載 APK
+            <span class="btn-sub">最新版</span>
+          </a>
+          <a class="btn btn-ghost" href="#install">先看安裝步驟</a>
+        </div>
+        <div class="hero-meta">
+          <span>Android 8.0 以上</span>
+          <span>免註冊帳號</span>
+          <span>沒有廣告與追蹤</span>
+          <span>資料只留在手機</span>
+        </div>
+      </div>
+      <div class="phone">
+        <img src="shots/app-main.png" width="720" height="1280"
+             alt="藍牙車聯助手主畫面：地圖顯示停車位置，深藍色卡片顯示已停放多久，下方是立即記錄與看照片按鈕">
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 上車 ─────────────────────────────────────────────── -->
+  <section class="section" id="drive">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">01 — 上車的那一刻</p>
+        <h2 class="h2">把「找 App、按播放、切導航」收成一個開關</h2>
+        <p class="lede">
+          大部分人的車上流程是：連藍牙、解鎖、找測速、開起來、再找音樂、按播放、然後切到導航。
+          這支 App 把這串動作交給藍牙連線去觸發。
+        </p>
+      </div>
+
+      <div class="moment">
+        <div>
+          <p class="moment-num">啟動順序 · LAUNCH ORDER</p>
+          <h3>三個 App，照順序開</h3>
+          <p>順序不能顛倒 —— 導航一定要最後開，不然會被測速 App 蓋掉。這也是為什麼它不是「三個一起開」。</p>
+          <ol class="steps">
+            <li><span><b>背景 App</b>（例如音樂）先開，播放器留在通知列繼續播。</span></li>
+            <li><span><b>前景 App</b>（例如測速）接著開，顯示在畫面上。</span></li>
+            <li><span><b>導航 App</b>最後開，所以會蓋在最上層。</span></li>
+          </ol>
+          <p class="tiny-note">App 設定頁的排列順序不一樣（前景 → 導航 → 背景），但實際執行是照上面的順序。</p>
+          <div class="note">
+            每個 App 之間留一段可調整的間隔（預設 2 秒），讓前一個真的站穩了再開下一個。
+            不想被路過的藍牙喇叭誤觸發？可以指定「只認自己車機」那一台裝置。
+          </div>
+          <p class="tiny-note">這個功能預設是關的，第一次要自己打開總開關、選好三個 App。</p>
+        </div>
+        <div class="moment-media">
+          <div class="phone">
+            <img src="shots/app-autolaunch.png" width="720" height="1280" loading="lazy"
+                 alt="自動開啟 App 設定頁：可分別設定前景 App、導航 App、背景 App，並有連線時自動開啟的總開關">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 下車 ─────────────────────────────────────────────── -->
+  <section class="section" id="park">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">02 — 下車的那一刻</p>
+        <h2 class="h2">藍牙斷線，代表你要離開車子</h2>
+        <p class="lede">
+          但藍牙會閃斷 —— 經過某些路口、地下室入口、車機休眠，連線都可能斷一下又接回來。
+          如果一斷線就記錄，停車紀錄會被這種假訊號污染。
+        </p>
+      </div>
+
+      <div class="moment flip">
+        <div>
+          <p class="moment-num">確認後儲存 · CONFIRM, THEN SAVE</p>
+          <h3>先抓座標，再等 7.5 秒確認</h3>
+          <p>
+            斷線的<strong>當下立刻取一次 GPS</strong>（那時人還坐在車上，訊號最好），然後等 7.5 秒。
+            這段時間內重新連上，這次紀錄就丟掉；真的斷了才存下來，並發一則通知。
+          </p>
+          <div class="note">
+            通知點下去就直接進導航。不用開 App、不用翻紀錄。
+          </div>
+        </div>
+        <div class="moment-media">
+          <ol class="timeline" aria-label="藍牙斷線到儲存停車位置的流程">
+            <li>
+              <span class="t-mark" aria-hidden="true"></span>
+              <div>
+                <p class="t-when">斷線當下</p>
+                <p class="t-what">立刻取一次 GPS，人還在車上，訊號最好</p>
+              </div>
+            </li>
+            <li>
+              <span class="t-mark" aria-hidden="true"></span>
+              <div>
+                <p class="t-when">7.5 秒內</p>
+                <p class="t-what">同一台車機重新連上？藍牙閃斷而已，這筆直接作廢</p>
+              </div>
+            </li>
+            <li>
+              <span class="t-mark" aria-hidden="true"></span>
+              <div>
+                <p class="t-when">確認斷線</p>
+                <p class="t-what">寫入停車紀錄，發出通知</p>
+              </div>
+            </li>
+            <li class="is-final">
+              <span class="t-mark" aria-hidden="true"></span>
+              <div>
+                <p class="t-when">點一下通知</p>
+                <p class="t-what">直接開導航帶你回車邊</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 地下室 ───────────────────────────────────────────── -->
+  <section class="section" id="basement">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">03 — 地下室</p>
+        <h2 class="h2">收不到 GPS 的時候，它承認現實然後補救</h2>
+        <p class="lede">
+          地下停車場沒有訊號，這件事幾乎所有停車 App 都遇過，常見的處理方式是「記錄失敗，請再試一次」。
+          問題是，你人已經在 B2 了，試一百次也不會有訊號。
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card feature">
+          <div class="ico" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+          </div>
+          <h3>先判斷是不是室內</h3>
+          <p>斷線當下抓到的那個定位，如果已經超過 45 秒，或精度大於 100 公尺，就直接判定為室內 —— 不再空等訊號。</p>
+        </article>
+        <article class="card feature">
+          <div class="ico" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+          </div>
+          <h3>用最後可信座標推估</h3>
+          <p>若不久前還有最後一次可信的座標，就拿那個位置當作「大樓位置（推估）」，照樣建立一筆紀錄 —— 至少能帶你回到這棟大樓。</p>
+        </article>
+        <article class="card feature">
+          <div class="ico" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6.5l1.2-2h4.6l1.2 2"/></svg>
+          </div>
+          <h3>請你拍一張停車位</h3>
+          <p>有座標時，通知會問你「在地下室？拍張停車位照片」；完全沒座標時，通知會直接說「沒有 GPS，也沒有座標」。點通知都能直接開相機。</p>
+        </article>
+      </div>
+
+      <div class="note" style="margin-top:24px">
+        <strong>照片只存在 App 自己的資料夾裡</strong> —— 不進相簿、不上傳。
+        刪掉紀錄、紀錄超過保留上限被汰換、或清除 App 資料時，照片檔會一起刪掉，不會留下孤兒檔案。
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 地圖與紀錄 + 規格 ────────────────────────────────── -->
+  <section class="section" id="map">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">04 — 地圖與紀錄</p>
+        <h2 class="h2">找車的時候，你只需要點一個標記</h2>
+        <p class="lede">
+          主畫面內建地圖，最近一次停車的位置標在地圖上，點標記就能導航。
+          下面的深色卡片顯示停了多久、什麼時候記錄的、精度大概幾公尺。
+          歷史紀錄頁可以看每一筆的時間、座標、精度與當時拍的照片。
+        </p>
+      </div>
+
+      <dl class="specs">
+        <div class="spec"><dt>檔案大小</dt><dd>588 KB（v2.3）</dd></div>
+        <div class="spec"><dt>系統需求</dt><dd>Android 8.0 以上</dd></div>
+        <div class="spec"><dt>帳號</dt><dd class="good">不需要</dd></div>
+        <div class="spec"><dt>網路</dt><dd>只有地圖圖磚需要</dd></div>
+        <div class="spec"><dt>廣告</dt><dd class="good">沒有</dd></div>
+        <div class="spec"><dt>追蹤分析</dt><dd class="good">沒有</dd></div>
+        <div class="spec"><dt>資料存放</dt><dd>只存在這支手機</dd></div>
+        <div class="spec"><dt>上架狀態</dt><dd>自製工具，以 APK 安裝</dd></div>
+      </dl>
+
+      <div class="note" style="margin-top:22px">
+        停車座標、照片、車位備註全部留在手機裡，不會上傳到任何伺服器。移除 App 就一起消失。
+        地圖底圖來自內政部國土測繪中心的中文圖資，只有看新區域時才需要連網；看過的區域會快取，可以離線顯示。
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 安裝 ─────────────────────────────────────────────── -->
+  <section class="section" id="install">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">05 — 安裝</p>
+        <h2 class="h2">第一次設定大約五分鐘，重點在權限</h2>
+        <p class="lede">
+          這支 App 沒有上架 Google Play，要用 APK 直接安裝。
+          它需要的權限比一般 App 多一點，因為它要在背景被藍牙喚醒、還要從背景把別的 App 帶到前台。
+        </p>
+      </div>
+
+      <ol class="install">
+        <li>
+          <h3>下載 APK 並安裝</h3>
+          <p>手機會問「允許安裝未知來源的應用程式」，允許後就能裝。因為是同一個簽章，之後換新版直接覆蓋安裝即可，資料不會消失。</p>
+        </li>
+        <li>
+          <h3>開啟 App，依序給五項權限</h3>
+          <p>藍牙連線（Android 12 以上顯示為「鄰近裝置」）、定位、背景定位、顯示在其他應用上層、通知。</p>
+          <p>「背景定位」要進系統設定選<strong>「一律允許」</strong>，只給「使用時允許」不夠。</p>
+        </li>
+        <li>
+          <h3>幫「顯示在其他應用上層」解鎖（部分手機需要）</h3>
+          <p>有些手機在開這個權限時會說「受限的設定」，不讓你開。這時到<strong>設定 → 應用程式 → 藍牙車聯助手 → 右上角三點選單 →「允許受限制的設定」</strong>（會要求指紋或圖形鎖），解除之後再回來開權限。</p>
+          <p class="note warn" style="margin-top:10px">順序不能反 —— 沒解除限制就直接去開權限，會被系統一直擋。</p>
+        </li>
+        <li>
+          <h3>設定要自動開啟的 App</h3>
+          <p>到「自動開啟 App」分別選好前景、導航、背景三個 App，然後按<strong>「測試」</strong>。不用真的上車就能驗證流程有沒有通。</p>
+        </li>
+        <li>
+          <h3>限定自己的車機（建議）</h3>
+          <p>在「辨識我的車機」指定你的車機裝置，避免連藍牙耳機、喇叭也被觸發。最後到系統設定的電池選項把 App 設為<strong>「不受限制」</strong>，免得省電機制攔掉藍牙廣播。</p>
+        </li>
+      </ol>
+
+      <h3 style="margin-top:44px; font-size:19px; letter-spacing:.03em">每個權限到底在幹嘛</h3>
+      <div class="perm-scroll">
+        <table class="perm-table">
+          <thead>
+            <tr><th scope="col">權限</th><th scope="col">用途</th><th scope="col">不給會怎樣</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>藍牙／鄰近裝置</td><td data-label="用途">偵測車機連上與斷線，這是整個 App 的觸發來源</td><td data-label="不給會">完全不會動作</td></tr>
+            <tr><td>定位</td><td data-label="用途">斷線當下取一次座標，記住車停在哪</td><td data-label="不給會">只能記錄時間，沒有位置</td></tr>
+            <tr><td>背景定位</td><td data-label="用途">App 沒開在畫面上時仍能取得座標</td><td data-label="不給會">App 關著時記不到停車位置</td></tr>
+            <tr><td>顯示在其他應用上層</td><td data-label="用途">Android 10 之後，App 在背景不能直接開別的 App 畫面。它會先疊一個幾乎看不見的透明視窗，讓系統認為它在畫面上，才能依序啟動你要的 App</td><td data-label="不給會">自動開啟 App 失效，其他功能仍正常</td></tr>
+            <tr><td>通知</td><td data-label="用途">停車記錄完成時通知你，點一下直接進導航</td><td data-label="不給會">記錄照樣會存，但你不知道</td></tr>
+            <tr><td>網路</td><td data-label="用途">只有地圖圖磚需要，其餘功能離線可用</td><td data-label="不給會">地圖空白，停車記錄不受影響</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FAQ ──────────────────────────────────────────────── -->
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">06 — 常見問題</p>
+        <h2 class="h2">先看這裡，再決定要不要問</h2>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary>藍牙耳機、路邊的藍牙喇叭也會觸發嗎？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            <p>預設是任何藍牙裝置的連線都會觸發。到「辨識我的車機」指定你的車機之後，就只認那一台，其他裝置連上不會有動作。</p>
+          </div>
+        </details>
+        <details>
+          <summary>為什麼需要「顯示在其他應用上層」這種可怕名字的權限？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            <p>Android 10 之後，App 在背景（例如被藍牙廣播喚醒時）不能直接啟動其他 App 的畫面，系統會靜默攔截。</p>
+            <p>這支 App 的做法是先疊一個 1×1 的透明視窗，讓自己短暫成為「可見視窗」，再依序啟動目標 App。這是目前不使用無障礙服務（Accessibility Service）前提下的標準做法。沒有這個權限，「自動開啟 App」不會生效，其他功能仍正常。</p>
+          </div>
+        </details>
+        <details>
+          <summary>在 B3 完全沒有訊號，還會記錄嗎？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            <p>會。判定為室內之後，如果不久前還有最後一次可信的座標（六小時內、精度還行），就用那個位置當作「大樓位置（推估）」建立紀錄；完全沒有座標也會建立一筆，只是標明「沒有座標」。</p>
+            <p>兩種情況都會跳通知提醒你：有座標時問你要不要拍張停車位照片，沒座標時直接告訴你「沒有 GPS，也沒有座標」。照片跟紀錄存在一起，之後在歷史紀錄裡看得到。</p>
+          </div>
+        </details>
+        <details>
+          <summary>自動播放音樂沒有反應？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            <p>有些品牌的手機會忽略 App 送出的媒體播放鍵，這時只能手動按播放。另外，背景 App 如果是 YouTube 這類影音程式，鎖屏狀態下不一定會繼續播，這是程式本身的限制，不是 App 沒送指令。</p>
+          </div>
+        </details>
+        <details>
+          <summary>可以強制關掉剛剛開的 App 嗎？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            <p>只能盡量。Android 從設計上就不允許一般 App 可靠地關閉別的 App，`killBackgroundProcesses()` 只能結束背景程序，而且 Android 14 起對其他 App 已不再生效。</p>
+            <p>音樂請用「斷線時停止音樂」—— 送媒體停止鍵是唯一穩定的方式，播放器會停止並收起通知列。畫面上的前景 App 通常還是得自己按返回鍵。</p>
+          </div>
+        </details>
+        <details>
+          <summary>換手機的話，停車紀錄會帶過去嗎？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            <p>不會。停車紀錄、照片與所有設定都只存在這一支手機的 App 資料裡，沒有帳號、沒有雲端同步。這是刻意的設計：不需要註冊，也不會有任何資料離開你的手機。</p>
+          </div>
+        </details>
+        <details>
+          <summary>iPhone 可以用嗎？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            <p>不行，這是 Android 專用。iOS 不允許一般 App 在背景啟動其他 App，同一個做法在 iPhone 上做不到。</p>
+          </div>
+        </details>
+        <details>
+          <summary>小米、三星、OPPO 這類手機要注意什麼？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            <p>各家對「背景定位」的說法不同（例如「永遠允許」「一律允許」），選單位置也不一樣，App 只能給你方向，實際文字要自己找。</p>
+            <p>中國品牌（MIUI、ColorOS 等）常會額外攔截背景啟動，需要到「自啟動管理」把這支 App 加進允許清單，並把電池設為「不受限制」。</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 誠實的限制 ───────────────────────────────────────── -->
+  <section class="section" id="limits">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">07 — 誠實的限制</p>
+        <h2 class="h2">它做不到的事，先講清楚</h2>
+      </div>
+      <ul class="limits">
+        <li>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+          <span><strong>需要手動給權限，而且不只一項。</strong>App 只會帶你開五項必要權限，但其中「背景定位」和「顯示在其他應用上層」要進系統設定頁才給得下去，不是按個允許就好。</span>
+        </li>
+        <li>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+          <span><strong>Android 13 以後多一道手續。</strong>側載的 App 要在 App 資訊頁右上角三點選單裡解除「受限制的設定」，而且順序不能反。</span>
+        </li>
+        <li>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+          <span><strong>自動播放音樂不一定有效。</strong>有些品牌手機不理會 App 送出的播放鍵。</span>
+        </li>
+        <li>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+          <span><strong>無法可靠地強制關閉其他 App。</strong>Android 從設計上就不允許，音樂請靠「斷線時停止音樂」，畫面通常要自己按返回鍵。</span>
+        </li>
+        <li>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+          <span><strong>停車精度取決於 GPS 狀態。</strong>地下室可能只拿到最後已知位置，精度會標在紀錄上，自己看一眼就知道這筆可不可信。</span>
+        </li>
+        <li>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+          <span><strong>沒有上架 Google Play。</strong>這是自己寫、自己用的工具，用 APK 安裝。Android 系統更新後偶有相容性風險，需要自己留意。</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── 下載 ─────────────────────────────────────────────── -->
+  <div class="wrap">
+    <section class="download" id="download">
+      <div>
+        <h2>準備好讓上車下車少按幾個 App 了嗎</h2>
+        <p>下載 APK 後直接安裝。第一次設定五分鐘，之後就交給藍牙。</p>
+        <div style="margin-top:26px">
+          <a class="btn" href="https://drive.google.com/file/d/1sfWupfO9xMBfJqG8r-7GAT2kXfRahX_C/view?usp=drive_link" target="_blank" rel="noopener">
+            下載 APK
+          </a>
+          <p class="dl-source">檔案放在 Google Drive，點了直接開下載頁</p>
+        </div>
+      </div>
+      <div class="dl-facts">
+      <div><span>系統需求</span><b>Android 8.0+</b></div>
+      <div><span>檔案大小</span><b>588 KB</b></div>
+      <div><span>費用</span><b>免費</b></div>
+      <div><span>資料</span><b>只存本機</b></div>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p><strong style="color:var(--ink)">藍牙車聯助手</strong> — 上車自動開 App，下車自動記車位。</p>
+      <p>© 2026 雅布重　版權所有　·　本站不收集任何瀏覽資料</p>
+    </div>
+    <div>
+      <p><a href="#top">回到頁首</a></p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
