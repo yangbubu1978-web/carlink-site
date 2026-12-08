@@ -24,14 +24,39 @@ deploy.sh           建 dist → 部署 Cloudflare Pages → 驗證線上
 bash deploy.sh
 ```
 
-需要 wrangler 已登入（`npx wrangler whoami`）。若 token 過期：
+（`deploy.sh` 目前寫的是 Cloudflare Pages；實際這台機器連不到 Firebase／GitHub Pages 的成品網域，但**部署管道是通的**，所以正式站跑在 Firebase，Cloudflare 當備援。）
+
+**Firebase（目前正式站）**
 
 ```bash
-npx wrangler login     # 會開瀏覽器，要點 Allow
+cd $HOME/hermes-git/carlink-site
+rm -rf dist && mkdir -p dist
+cp index.html favicon.svg .nojekyll dist/
+cp public/og.png public/og.svg dist/
+cp -R public/shots dist/
+firebase deploy --only hosting:carlink-assistant --project travel-collection-34302
 ```
 
-**不要前景跑 `wrangler login`** —— 它等 localhost:8976 callback，前景會被 timeout 砍掉。
-用背景跑，再從 log 撈授權網址貼給人點（詳見 skill `cloudflare-pages-ops`）。
+**Cloudflare Pages（備援，需重新登入）**
+
+```bash
+npx wrangler login    # 用 email + 密碼，Google SSO 會無限迴圈
+npx wrangler pages deploy dist --project-name carlink-site --branch master
+```
+
+⚠️ wrangler 的 OAuth token **只活 1 小時**。拿到後要同一輪把部署做完。
+
+## 驗證（不能只信 "Deploy complete"）
+
+本機連不到 `*.web.app` 與 `*.github.io`（443 timeout，DNS 正常）。所以驗證只能走 Firebase REST API：
+
+```bash
+python3 $HOME/.hermes/cache/scratch/fb_verify.py
+```
+
+它會列出最新 release 的完整檔案清單與 hash。確認 `/index.html`、`/og.png`、`/shots/*.png` 都在，且 `releaseTime` 是剛剛。
+
+**不要回報「我驗過網站開得起來」** —— 只能說「部署成功、API 顯示檔案已上，但我這台連不到，請你用另一個網路確認」。
 
 ## 改文案時的三條鐵則
 
