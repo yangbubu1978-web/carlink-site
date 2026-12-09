@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>藍牙車聯助手 — 上車不用開 App，下車不用記車位</title>
-<meta name="description" content="一支 592 KB 的 Android 小工具。連上車機藍牙自動開啟你指定的 App，下車藍牙斷線自動記住停車位置。免帳號、無廣告，資料只留在手機裡。">
+<meta name="description" content="一支 595 KB 的 Android 小工具。連上車機藍牙自動開啟你指定的 App，下車藍牙斷線自動記住停車位置。免帳號、無廣告，資料只留在手機裡。">
 <meta property="og:title" content="藍牙車聯助手 — 上車不用開 App，下車不用記車位">
 <meta property="og:description" content="連上車機藍牙自動開 App，下車自動記住停車位置。Android 8.0 以上，免帳號、無廣告，資料只存本機。">
 <meta property="og:type" content="website">
@@ -466,7 +466,7 @@ section[id], .download{scroll-margin-top:88px}
       </div>
       <div class="phone">
         <img src="shots/app-main.png" width="720" height="1280"
-             alt="藍牙車聯助手主畫面：地圖顯示停車位置，深藍色卡片顯示已停放多久，下方是立即記錄與看照片按鈕">
+             alt="藍牙車聯助手主畫面：頂端是基隆市區地圖與停車標記，右上角顯示已啟用，深藍色卡片顯示已停放 4 分鐘、精度約 5 公尺，下方是立即記錄停車位置與加備註拍照按鈕">
       </div>
     </div>
   </section>
@@ -503,7 +503,31 @@ section[id], .download{scroll-margin-top:88px}
         <div class="moment-media">
           <div class="phone">
             <img src="shots/app-autolaunch.png" width="720" height="1280" loading="lazy"
-                 alt="自動開啟 App 設定頁：可分別設定前景 App、導航 App、背景 App，並有連線時自動開啟的總開關">
+                 alt="自動開啟 App 設定頁：展開後可看到連線時自動開啟 App 總開關，以及前景 App、導航 App、背景 App 三個欄位，目前都未選擇">
+          </div>
+        </div>
+      </div>
+      <div class="moment" style="margin-top:var(--step)">
+        <div>
+          <p class="moment-num">鎖屏與黑屏 · PHONE STILL LOCKED</p>
+          <h3>手機還在包包裡、螢幕是黑的，也叫得出來</h3>
+          <p>
+            上車時手機常常還鎖著。Android 14 以後會把背景程序快速凍結，
+            很多「自動開啟」的做法就死在這裡。
+          </p>
+          <p>
+            這一版連上車機後會先掛一個<strong>看不見的 1×1 視窗</strong>讓自己不被凍結，
+            然後等你解鎖 —— 系統的解鎖廣播和每 0.4 秒一次的鎖屏狀態檢查兩條路一起等，
+            解鎖那一刻就把 App 叫出來。
+          </p>
+          <div class="note">
+            最長等 3 分鐘，藍牙一斷就立刻放棄。等待期間鎖屏上會有一則通知，不想等也可以直接點它。
+          </div>
+        </div>
+        <div class="moment-media">
+          <div class="note">
+            <strong>螢幕關著但手機沒鎖</strong>（例如設了智慧鎖、信任車機）也處理得到：
+            用系統的「喚醒螢幕」API 點亮畫面再開 App，不是硬把前景拉起來。
           </div>
         </div>
       </div>
@@ -627,7 +651,7 @@ section[id], .download{scroll-margin-top:88px}
       </div>
 
       <dl class="specs">
-        <div class="spec"><dt>檔案大小</dt><dd>592 KB（v2.5）</dd></div>
+        <div class="spec"><dt>檔案大小</dt><dd>595 KB（v2.7）</dd></div>
         <div class="spec"><dt>系統需求</dt><dd>Android 8.0 以上</dd></div>
         <div class="spec"><dt>帳號</dt><dd class="good">不需要</dd></div>
         <div class="spec"><dt>網路</dt><dd>只有地圖圖磚需要</dd></div>
@@ -659,8 +683,8 @@ section[id], .download{scroll-margin-top:88px}
       <ol class="install">
         <li>
           <h3>下載 APK 並安裝</h3>
-          <p>手機會問「允許安裝未知來源的應用程式」，允許後就能裝。因為是同一個簽章，之後換新版直接覆蓋安裝即可，資料不會消失。</p>
-          <p class="note warn" style="margin-top:10px"><strong>已經裝過 v2.3 或更早版本的人注意：</strong>v2.5 換了簽章，沒辦法直接覆蓋升級。要先到設定裡卸載舊版再安裝，舊的停車紀錄與設定會一起消失。</p>
+          <p>手機會問「允許安裝未知來源的應用程式」，允許後就能裝。之後換新版直接覆蓋安裝即可，資料不會消失。</p>
+          <p class="note" style="margin-top:10px">這一版是用原本的簽章出的，所以<strong>已經裝過舊版的人可以直接覆蓋升級</strong>，停車紀錄與設定都會留著。</p>
         </li>
         <li>
           <h3>開啟 App，依序給五項權限</h3>
@@ -817,7 +841,7 @@ section[id], .download{scroll-margin-top:88px}
       </div>
       <div class="dl-facts">
       <div><span>系統需求</span><b>Android 8.0+</b></div>
-      <div><span>檔案大小</span><b>592 KB</b></div>
+      <div><span>檔案大小</span><b>595 KB</b></div>
       <div><span>費用</span><b>免費</b></div>
       <div><span>資料</span><b>只存本機</b></div>
       </div>
