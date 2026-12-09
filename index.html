@@ -430,7 +430,6 @@ section[id], .download{scroll-margin-top:88px}
     <nav class="head-links" aria-label="頁面導覽">
       <a href="#drive">上車</a>
       <a href="#park">下車</a>
-      <a href="#basement">地下室</a>
       <a href="#install">安裝</a>
       <a href="#faq">常見問題</a>
     </nav>
@@ -567,54 +566,11 @@ section[id], .download{scroll-margin-top:88px}
     </div>
   </section>
 
-  <!-- ── 地下室 ───────────────────────────────────────────── -->
-  <section class="section" id="basement">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">03 — 地下室</p>
-        <h2 class="h2">收不到 GPS 的時候，它承認現實然後補救</h2>
-        <p class="lede">
-          地下停車場沒有訊號，這件事幾乎所有停車 App 都遇過，常見的處理方式是「記錄失敗，請再試一次」。
-          問題是，你人已經在 B2 了，試一百次也不會有訊號。
-        </p>
-      </div>
-
-      <div class="grid-3">
-        <article class="card feature">
-          <div class="ico" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
-          </div>
-          <h3>先判斷是不是室內</h3>
-          <p>斷線當下抓到的那個定位，如果已經超過 45 秒，或精度大於 100 公尺，就直接判定為室內 —— 不再空等訊號。</p>
-        </article>
-        <article class="card feature">
-          <div class="ico" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
-          </div>
-          <h3>用最後可信座標推估</h3>
-          <p>若不久前還有最後一次可信的座標，就拿那個位置當作「大樓位置（推估）」，照樣建立一筆紀錄 —— 至少能帶你回到這棟大樓。</p>
-        </article>
-        <article class="card feature">
-          <div class="ico" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6.5l1.2-2h4.6l1.2 2"/></svg>
-          </div>
-          <h3>請你拍一張停車位</h3>
-          <p>有座標時，通知會問你「在地下室？拍張停車位照片」；完全沒座標時，通知會直接說「沒有 GPS，也沒有座標」。點通知都能直接開相機。</p>
-        </article>
-      </div>
-
-      <div class="note" style="margin-top:24px">
-        <strong>照片只存在 App 自己的資料夾裡</strong> —— 不進相簿、不上傳。
-        刪掉紀錄、紀錄超過保留上限被汰換、或清除 App 資料時，照片檔會一起刪掉，不會留下孤兒檔案。
-      </div>
-    </div>
-  </section>
-
   <!-- ── 地圖與紀錄 + 規格 ────────────────────────────────── -->
   <section class="section" id="map">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">04 — 地圖與紀錄</p>
+        <p class="eyebrow">03 — 地圖與紀錄</p>
         <h2 class="h2">找車的時候，你只需要點一個標記</h2>
         <p class="lede">
           主畫面內建地圖，最近一次停車的位置標在地圖上，點標記就能導航。
@@ -645,7 +601,7 @@ section[id], .download{scroll-margin-top:88px}
   <section class="section" id="install">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">05 — 安裝</p>
+        <p class="eyebrow">04 — 安裝</p>
         <h2 class="h2">第一次設定大約五分鐘，重點在權限</h2>
         <p class="lede">
           這支 App 沒有上架 Google Play，要用 APK 直接安裝。
@@ -702,7 +658,7 @@ section[id], .download{scroll-margin-top:88px}
   <section class="section" id="faq">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">06 — 常見問題</p>
+        <p class="eyebrow">05 — 常見問題</p>
         <h2 class="h2">先看這裡，再決定要不要問</h2>
       </div>
 
@@ -718,13 +674,6 @@ section[id], .download{scroll-margin-top:88px}
           <div class="answer">
             <p>Android 10 之後，App 在背景（例如被藍牙廣播喚醒時）不能直接啟動其他 App 的畫面，系統會靜默攔截。</p>
             <p>這支 App 的做法是先疊一個 1×1 的透明視窗，讓自己短暫成為「可見視窗」，再依序啟動目標 App。這是目前不使用無障礙服務（Accessibility Service）前提下的標準做法。沒有這個權限，「自動開啟 App」不會生效，其他功能仍正常。</p>
-          </div>
-        </details>
-        <details>
-          <summary>在 B3 完全沒有訊號，還會記錄嗎？<span class="plus" aria-hidden="true"></span></summary>
-          <div class="answer">
-            <p>會。判定為室內之後，如果不久前還有最後一次可信的座標（六小時內、精度還行），就用那個位置當作「大樓位置（推估）」建立紀錄；完全沒有座標也會建立一筆，只是標明「沒有座標」。</p>
-            <p>兩種情況都會跳通知提醒你：有座標時問你要不要拍張停車位照片，沒座標時直接告訴你「沒有 GPS，也沒有座標」。照片跟紀錄存在一起，之後在歷史紀錄裡看得到。</p>
           </div>
         </details>
         <details>
@@ -767,7 +716,7 @@ section[id], .download{scroll-margin-top:88px}
   <section class="section" id="limits">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">07 — 誠實的限制</p>
+        <p class="eyebrow">06 — 誠實的限制</p>
         <h2 class="h2">它做不到的事，先講清楚</h2>
       </div>
       <ul class="limits">
