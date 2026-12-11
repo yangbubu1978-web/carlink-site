@@ -416,6 +416,9 @@ section[id], .download{scroll-margin-top:88px}
 .changelog .cl-ver{color:#fff; font-weight:600; font-size:14px; letter-spacing:.02em}
 .changelog .cl-date{color:#9FB9BF; font-size:12.5px; letter-spacing:.02em}
 .changelog .cl-note{display:block; margin-top:3px; color:#CFE0E4}
+.changelog .cl-items{margin:9px 0 0; padding-left:1.25em; display:grid; gap:7px; color:#CFE0E4; font-size:13.5px; list-style:disc; max-width:70ch}
+.changelog .cl-items b{color:#fff; font-weight:600}
+.changelog .cl-items li::marker{color:var(--lime)}
 
 /* ── 頁尾 ─────────────────────────────────────────────────── */
 .site-foot{
@@ -791,7 +794,11 @@ section[id], .download{scroll-margin-top:88px}
         <ul>
           <li>
             <span class="cl-head"><b class="cl-ver">v2.8</b><time class="cl-date" datetime="2026-12-11">2026-12-11</time></span>
-            <span class="cl-note">維護更新：重新建置，安裝流程與說明同步調整。</span>
+            <ul class="cl-items">
+              <li><b>市區路邊停車更快抓到位置</b>：Android 12 以上改用系統的融合定位（GPS＋Wi-Fi＋基地台），通常 1～2 秒就有準確座標。</li>
+              <li><b>冷車後熄火也抓得到</b>：GPS 睡著時最多等 5.5 秒讓它醒過來，抓到好點就提早結束；藍牙閃斷的確認仍然維持 7.5 秒。</li>
+              <li><b>橋下、大樓旁不再誤判成地下室</b>：室內判定改為「定位超過 60 秒沒更新，或誤差大於 150 公尺」。</li>
+            </ul>
           </li>
         </ul>
       </details>

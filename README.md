@@ -61,11 +61,13 @@ python3 $HOME/.hermes/cache/scratch/fb_verify.py
 ## 改文案時的三條鐵則
 
 1. **數字一律以程式碼為準，不是文件。**
-   - 斷線確認 **7.5 秒**（`CarBluetoothReceiver.java:28` 的 `CONFIRM_MS`）
-   - 室內判定：定位年齡 > 45 秒 或 精度 > 100 m（`CarBluetoothReceiver.java:31,34`）
-   - 備援回顧窗口 **6 小時**（`:40`）
+   - 斷線確認 **7.5 秒**（`CarBluetoothReceiver.java:30` 的 `CONFIRM_MS`）
+   - 定位暖機上限 **5.5 秒**（`CarBluetoothReceiver.java:222` 的 `LocationFix.get(app, 5_500L)`；拿到好點會提前返回）
+   - 室內判定：定位年齡 > 60 秒 或 精度 > 150 m（`CarBluetoothReceiver.java:32,36`、`ParkingRecorder.java:51`）
+   - 備援回顧窗口 **6 小時**（`:42`）
    - 歷史紀錄 **50 筆**（`ParkingStore.java:17`）
-   - APK **588 KB**（602,140 bytes，v2.3）
+   - APK **595 KB**（609,492 bytes，v2.8；v2.3 是 588 KB）
+   - Android 12 以上用 `LocationManager.FUSED_PROVIDER`（`LocationFix.java:162`），以下退回 GPS＋NETWORK
    - INTRO.md 寫的 547 KB / 10 秒 / OpenStreetMap 全部過時，不要引用
 2. **圖資是內政部國土測繪中心（wmts.nlsc.gov.tw），不是 OpenStreetMap。**
    osmdroid 只是地圖元件，底圖是 NLSC。
