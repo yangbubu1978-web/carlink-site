@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>藍牙車聯助手 — 上車不用開 App，下車不用記車位</title>
-<meta name="description" content="一支 597 KB 的 Android 小工具。連上車機藍牙自動開啟你指定的 App，下車藍牙斷線自動記住停車位置。免帳號、無廣告，資料只留在手機裡。">
+<meta name="description" content="一支 595 KB 的 Android 小工具。連上車機藍牙自動開啟你指定的 App，下車藍牙斷線自動記住停車位置。免帳號、無廣告，資料只留在手機裡。">
 <meta property="og:title" content="藍牙車聯助手 — 上車不用開 App，下車不用記車位">
 <meta property="og:description" content="連上車機藍牙自動開 App，下車自動記住停車位置。Android 8.0 以上，免帳號、無廣告，資料只存本機。">
 <meta property="og:type" content="website">
@@ -403,6 +403,20 @@ section[id], .download{scroll-margin-top:88px}
 .dl-facts div{display:flex; justify-content:space-between; gap:16px; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.14)}
 .dl-facts b{color:#fff; font-weight:600}
 
+/* 更新紀錄 */
+.changelog{grid-column:1/-1; margin-top:4px; padding-top:20px; border-top:1px solid rgba(255,255,255,.16)}
+.changelog summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:9px; color:#fff; font-size:14px; font-weight:600; letter-spacing:.03em}
+.changelog summary::-webkit-details-marker{display:none}
+.changelog summary::before{content:"＋"; color:var(--lime); font-weight:400; font-size:15px}
+.changelog[open] summary::before{content:"－"}
+.changelog summary:focus-visible{outline:2px solid var(--lime); outline-offset:4px; border-radius:4px}
+.changelog ul{margin:16px 0 0; padding:0; list-style:none; display:grid; gap:14px}
+.changelog li{font-size:13.5px; line-height:1.75; color:#BFD3D8}
+.changelog .cl-head{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+.changelog .cl-ver{color:#fff; font-weight:600; font-size:14px; letter-spacing:.02em}
+.changelog .cl-date{color:#9FB9BF; font-size:12.5px; letter-spacing:.02em}
+.changelog .cl-note{display:block; margin-top:3px; color:#CFE0E4}
+
 /* ── 頁尾 ─────────────────────────────────────────────────── */
 .site-foot{
   border-top:1px solid var(--line-strong);
@@ -453,7 +467,7 @@ section[id], .download{scroll-margin-top:88px}
         <div class="hero-cta">
           <a class="btn" href="https://drive.google.com/file/d/1MqLy49_T4R_b9irb_uUrEZuwzUynkYUd/view?usp=sharing" target="_blank" rel="noopener">
             下載 APK
-            <span class="btn-sub">最新版</span>
+            <span class="btn-sub">v2.8 · 2026-12-11</span>
           </a>
           <a class="btn btn-ghost" href="#install">先看安裝步驟</a>
         </div>
@@ -582,7 +596,7 @@ section[id], .download{scroll-margin-top:88px}
       </div>
 
       <dl class="specs">
-        <div class="spec"><dt>檔案大小</dt><dd>597 KB（v2.8）</dd></div>
+        <div class="spec"><dt>檔案大小</dt><dd>595 KB（v2.8）</dd></div>
         <div class="spec"><dt>系統需求</dt><dd>Android 8.0 以上</dd></div>
         <div class="spec"><dt>帳號</dt><dd class="good">不需要</dd></div>
         <div class="spec"><dt>網路</dt><dd>只有地圖圖磚需要</dd></div>
@@ -764,12 +778,23 @@ section[id], .download{scroll-margin-top:88px}
         </div>
       </div>
       <div class="dl-facts">
+      <div><span>版本</span><b>v2.8 · 2026-12-11</b></div>
       <div><span>系統需求</span><b>Android 8.0+</b></div>
-      <div><span>檔案大小</span><b>597 KB</b></div>
+      <div><span>檔案大小</span><b>595 KB</b></div>
       <div><span>費用</span><b>免費</b></div>
       <div><span>資料</span><b>只存本機</b></div>
       <div><span>版權</span><b>© 2026 雅布重</b></div>
       </div>
+
+      <details class="changelog">
+        <summary>更新紀錄</summary>
+        <ul>
+          <li>
+            <span class="cl-head"><b class="cl-ver">v2.8</b><time class="cl-date" datetime="2026-12-11">2026-12-11</time></span>
+            <span class="cl-note">維護更新：重新建置，安裝流程與說明同步調整。</span>
+          </li>
+        </ul>
+      </details>
     </section>
   </div>
 
