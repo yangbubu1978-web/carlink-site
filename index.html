@@ -696,6 +696,13 @@ section[id], .download{scroll-margin-top:88px}
           </div>
         </details>
         <details>
+          <summary>螢幕鎖著、黑屏的時候也能自動啟動嗎？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            <p>可以，前提是手機的 Smart Lock「信任的裝置」已經把這台車機當成信任裝置（連上車機就會自動解除密碼鎖）。</p>
+            <p>v2.9 起，連上車機後即使螢幕還是黑的，App 也會先亮屏，再依序啟動測速、音樂、導航。沒設定信任裝置的話，系統還是會要你先解鎖。</p>
+          </div>
+        </details>
+        <details>
           <summary>自動播放音樂沒有反應？<span class="plus" aria-hidden="true"></span></summary>
           <div class="answer">
             <p>有些品牌的手機會忽略 App 送出的媒體播放鍵，這時只能手動按播放。另外，背景 App 如果是 YouTube 這類影音程式，鎖屏狀態下不一定會繼續播，這是程式本身的限制，不是 App 沒送指令。</p>
@@ -795,8 +802,9 @@ section[id], .download{scroll-margin-top:88px}
           <li>
             <span class="cl-head"><b class="cl-ver">v2.9</b><time class="cl-date" datetime="2026-12-15">2026-12-15</time></span>
             <ul class="cl-items">
-              <li><b>斷線確認改用前景服務抓定位</b>：藍牙一斷，通知列會出現「正在記錄停車位置…」，系統比較不會在等確認的那幾秒把 App 凍結或中斷定位。</li>
-              <li><b>確認完成或藍牙接回，這則通知就收掉</b>：閃斷被排除時不留紀錄；真的斷線才寫入停車紀錄，並發出原本那則可直接點進導航的通知。</li>
+              <li><b>Smart Lock「信任的裝置」一解鎖，黑屏也會自己亮起來</b>：連上車機後，只要「信任的裝置」已解除密碼鎖，即使螢幕還是黑的，也會立刻亮屏，接著依序啟動測速、音樂、導航。</li>
+              <li><b>路邊不再被誤判成地下停車場</b>：繞過 Android 對背景定位的節流，路邊停車也拿得到座標。</li>
+              <li><b>斷線確認時，通知列會先出現「正在記錄停車位置…」</b>：抓定位改用前景服務，系統比較不會在等確認的那幾秒把它停掉；確認完成或藍牙接回，這則通知就收掉。</li>
             </ul>
           </li>
           <li>
