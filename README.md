@@ -1,74 +1,63 @@
 # 藍牙車聯助手 — 一頁式說明網站
 
-App 的官方說明頁：`https://carlink-site.pages.dev`
+正式站：**https://carlink-assistant.web.app**（Firebase Hosting）
+程式碼：`yangbubu1978-web/carlink-site`　APK 原檔：GitHub Releases
 
 ## 這是什麼
 
-`index.html` 單檔（CSS 內嵌、零外部依賴、零 CDN），配三張實機截圖與一張社群分享卡。
+`index.html` 單檔（CSS 內嵌、零外部依賴、零 CDN、零 JS 框架），配三張實機截圖與一張社群分享卡。
 設計色彩沿用 App 本身的日系「和モダン」色票，不是套版。
 
 ## 檔案
 
 ```
-index.html          整個網站（HTML + CSS），約 43 KB
+index.html          整個網站（HTML + CSS），約 42 KB
 favicon.svg         站台圖示（藍染底定位釘）
 public/og.png       1200×630 社群分享卡（FB / X 用這張）
 public/og.svg       分享卡的 SVG 母檔
 public/shots/       三張實機截圖（720×1280，已遮掉真實停車座標）
-deploy.sh           建 dist → 部署 Cloudflare Pages → 驗證線上
+apk/                歷代 APK 原檔（版本與大小的真相來源）
+scripts/            build / preview / deploy / verify / apk-info
+scripts/legacy/     舊的 Cloudflare Pages 部署腳本（備援已停用）
+AGENTS.md           給 AI agent（Antigravity 等）的工作規矩
+.firebaserc         釘住 project＝travel-collection-34302
 ```
 
-## 部署
+## 日常流程
 
 ```bash
-bash deploy.sh
+bash scripts/build.sh     # 重建 dist/
+bash scripts/preview.sh   # http://localhost:8080 本機預覽
+bash scripts/deploy.sh    # 部署正式站（要互動確認，-y 可略過）
+bash scripts/verify.sh    # 線上 hash / 資產 / APK 連結 / 分享卡，全綠才算上線
+bash scripts/apk-info.sh  # 印出 apk/ 裡最新那顆的版本與 KB（改文案前先跑）
 ```
 
-（`deploy.sh` 目前寫的是 Cloudflare Pages；實際這台機器連不到 Firebase／GitHub Pages 的成品網域，但**部署管道是通的**，所以正式站跑在 Firebase，Cloudflare 當備援。）
-
-**Firebase（目前正式站）**
-
-```bash
-cd $HOME/hermes-git/carlink-site
-rm -rf dist && mkdir -p dist
-cp index.html favicon.svg .nojekyll dist/
-cp public/og.png public/og.svg dist/
-cp -R public/shots dist/
-firebase deploy --only hosting:carlink-assistant --project travel-collection-34302
-```
-
-**Cloudflare Pages（備援，需重新登入）**
-
-```bash
-npx wrangler login    # 用 email + 密碼，Google SSO 會無限迴圈
-npx wrangler pages deploy dist --project-name carlink-site --branch master
-```
-
-⚠️ wrangler 的 OAuth token **只活 1 小時**。拿到後要同一輪把部署做完。
+`dist/` 是產物，不要手改。
 
 ## 驗證（不能只信 "Deploy complete"）
 
-本機連不到 `*.web.app` 與 `*.github.io`（443 timeout，DNS 正常）。所以驗證只能走 Firebase REST API：
+`scripts/verify.sh` 直接打線上，比對：
 
-```bash
-python3 $HOME/.hermes/cache/scratch/fb_verify.py
-```
+- 首頁 HTTP 200
+- 線上 `index.html` 的 sha256 與本機一致（這是最硬的一條）
+- `favicon.svg` / `og.png` / 三張截圖都 200
+- 線上宣告的版本字串與檔案大小
+- 下載按鈕指向的 GitHub Release APK 可下載
+- `og:image` 可讀（分享卡；曾指向已停用的 pages.dev 而 522）
 
-它會列出最新 release 的完整檔案清單與 hash。確認 `/index.html`、`/og.png`、`/shots/*.png` 都在，且 `releaseTime` 是剛剛。
-
-**不要回報「我驗過網站開得起來」** —— 只能說「部署成功、API 顯示檔案已上，但我這台連不到，請你用另一個網路確認」。
+以前本機連不到 `*.web.app`（443 timeout），2026-12-15 實測**已可正常連線**，所以驗證不再需要繞 Firebase REST API。
 
 ## 改文案時的三條鐵則
 
-1. **數字一律以程式碼為準，不是文件。**
-   - 斷線確認 **7.5 秒**（`CarBluetoothReceiver.java:30` 的 `CONFIRM_MS`）
-   - 定位暖機上限 **5.5 秒**（`CarBluetoothReceiver.java:222` 的 `LocationFix.get(app, 5_500L)`；拿到好點會提前返回）
-   - 室內判定：定位年齡 > 60 秒 或 精度 > 150 m（`CarBluetoothReceiver.java:32,36`、`ParkingRecorder.java:51`）
-   - 備援回顧窗口 **6 小時**（`:42`）
-   - 歷史紀錄 **50 筆**（`ParkingStore.java:17`）
-   - APK **595 KB**（609,492 bytes，v2.8；v2.3 是 588 KB）
-   - Android 12 以上用 `LocationManager.FUSED_PROVIDER`（`LocationFix.java:162`），以下退回 GPS＋NETWORK
-   - INTRO.md 寫的 547 KB / 10 秒 / OpenStreetMap 全部過時，不要引用
+1. **數字只能有一個真相來源：`apk/` 裡最新的那顆 APK。** 跑 `scripts/apk-info.sh` 量。
+   ⚠️ App 原始碼（`$HOME/hermes-git/carlink-assistant`）只到 **v2.3**；v2.4～v2.8 的原始碼沒有進 git，只剩 APK。
+   網站目前引用的數字是 v2.9 對應值，**無法用原始碼對帳**：
+   - 斷線確認 **7.5 秒**（`CONFIRM_MS` 在 v2.3 原始碼裡確實是 `7_500L`，可信）
+   - 定位暖機上限 **5.5 秒**、室內判定 **60 秒 / 150 公尺**、備援回顧 **6 小時**：原始碼沒進 git，只有 APK，改動前先問雅布大人
+   - 歷史紀錄 **50 筆**（`ParkingStore.java:17`，v2.3 原始碼可信）
+   - APK **598 KB（612,176 bytes，v2.9）**
+   - 舊的 `INTRO.md` 寫 547 KB / 10 秒 / OpenStreetMap，全部過時，不要引用
 2. **圖資是內政部國土測繪中心（wmts.nlsc.gov.tw），不是 OpenStreetMap。**
    osmdroid 只是地圖元件，底圖是 NLSC。
 3. **不要寫「完全離線／零連網」。** 停車資料不上傳，但地圖圖磚會連 NLSC。
