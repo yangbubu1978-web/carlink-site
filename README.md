@@ -51,13 +51,12 @@ bash scripts/apk-info.sh  # 印出 apk/ 裡最新那顆的版本與 KB（改文�
 ## 改文案時的三條鐵則
 
 1. **數字只能有一個真相來源：`apk/` 裡最新的那顆 APK。** 跑 `scripts/apk-info.sh` 量。
-   ⚠️ App 原始碼（`$HOME/hermes-git/carlink-assistant`）只到 **v2.3**；v2.4 以後的原始碼沒有進 git。
-   v2.9、v3.0 的原始碼 zip 在 Drive 的 APK 資料夾（本機副本放 `$HOME/Downloads/carlink/`），網站目前引用的數字是 v3.0 對應值：
+   ⚠️ App 原始碼（`$HOME/hermes-git/carlink-assistant`）：v2.4–v2.9 只有 Drive source zip；v3.0、v3.1 已於 2026-12-18 匯入 git（`b177b0b`、`d9755b6`）。原始碼 zip 本機副本放 `$HOME/Downloads/carlink/`。網站目前引用的數字是 v3.1 對應值：
    - 斷線確認 **7.5 秒**（`CONFIRM_MS` 在 v2.3 原始碼裡確實是 `7_500L`，可信）
    - 定位暖機上限 **5.5 秒**、室內判定 **60 秒 / 150 公尺**、備援回顧 **6 小時**：原始碼沒進 git，只有 APK，改動前先問雅布大人
    - 歷史紀錄 **50 筆**（`ParkingStore.java:17`，v2.3 原始碼可信）
-   - 「鎖定時自動點亮螢幕」開關預設開啟、連上車機時短暫亮屏 **2.5 秒**、解鎖輪詢 **0.3 秒**（v3.0 原始碼 zip 可對帳：`UnlockLaunchWatcher.java`、`Prefs.java`）
-   - APK **598 KB（612,688 bytes，v3.0）**
+   - 「鎖定時自動點亮螢幕」開關預設開啟、連上車機時短暫亮屏 **2.5 秒**、解鎖輪詢 **0.3 秒**（v3.0 原始碼可對帳：`UnlockLaunchWatcher.java`、`Prefs.java`）
+   - APK **696 KB（712,897 bytes，v3.1 debug 簽章）**；v3.0 release 是 598 KB（612,688 bytes，簽章 `ee04bc45…`）→ v3.1 簽章不同，不能直接覆蓋，要卸載重裝
    - 舊的 `INTRO.md` 寫 547 KB / 10 秒 / OpenStreetMap，全部過時，不要引用
 2. **圖資是內政部國土測繪中心（wmts.nlsc.gov.tw），不是 OpenStreetMap。**
    osmdroid 只是地圖元件，底圖是 NLSC。

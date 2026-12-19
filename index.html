@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>藍牙車聯助手 — 上車不用開 App，下車不用記車位</title>
-<meta name="description" content="一支 598 KB 的 Android 小工具。連上車機藍牙自動開啟你指定的 App，下車藍牙斷線自動記住停車位置。免帳號、無廣告，資料只留在手機裡。">
+<meta name="description" content="一支 696 KB 的 Android 小工具。連上車機藍牙自動開啟你指定的 App，下車藍牙斷線自動記住停車位置。免帳號、無廣告，資料只留在手機裡。">
 <meta property="og:title" content="藍牙車聯助手 — 上車不用開 App，下車不用記車位">
 <meta property="og:description" content="連上車機藍牙自動開 App，下車自動記住停車位置。Android 8.0 以上，免帳號、無廣告，資料只存本機。">
 <meta property="og:type" content="website">
@@ -474,7 +474,7 @@ section[id], .download{scroll-margin-top:88px}
       <a href="#faq">常見問題</a>
       <a href="#download">下載</a>
     </nav>
-    <a class="head-cta" href="https://github.com/yangbubu1978-web/carlink-site/releases/download/v3.0/CarLinkAssistant-v3.0-release.apk" target="_blank" rel="noopener">下載 APK</a>
+    <a class="head-cta" href="https://github.com/yangbubu1978-web/carlink-site/releases/download/v3.1/CarLinkAssistant-v3.1-debug.apk" target="_blank" rel="noopener">下載 APK</a>
   </div>
 </header>
 
@@ -491,9 +491,9 @@ section[id], .download{scroll-margin-top:88px}
           藍牙斷線，它替你記住車停在哪裡。只做這兩件事，但都落在剛好的時機點。
         </p>
         <div class="hero-cta">
-          <a class="btn" href="https://github.com/yangbubu1978-web/carlink-site/releases/download/v3.0/CarLinkAssistant-v3.0-release.apk" target="_blank" rel="noopener">
+          <a class="btn" href="https://github.com/yangbubu1978-web/carlink-site/releases/download/v3.1/CarLinkAssistant-v3.1-debug.apk" target="_blank" rel="noopener">
             下載 APK
-            <span class="btn-sub">v3.0 · 2026-12-16</span>
+            <span class="btn-sub">v3.1 · 2026-12-18</span>
           </a>
           <a class="btn btn-ghost" href="#install">先看安裝步驟</a>
         </div>
@@ -636,11 +636,11 @@ section[id], .download{scroll-margin-top:88px}
       <ol class="install">
         <li>
           <h3>下載 APK 並安裝</h3>
-          <p>手機會問「允許安裝未知來源的應用程式」，允許後就能裝。之後換新版直接覆蓋安裝即可，資料不會消失。</p>
+          <p>手機會問「允許安裝未知來源的應用程式」，允許後就能裝。之後換新版大多可以直接覆蓋安裝，資料不會消失。</p>
           <details class="fold">
-            <summary>v2.3 或更早版本升級注意</summary>
+            <summary>這版要卸載重裝（v3.1 換了簽章）</summary>
             <div class="fold-body">
-              <p>那幾版用的簽章跟現在不同，沒辦法直接覆蓋，要先到設定裡卸載舊版再安裝，舊的停車紀錄會一起消失。裝過 v2.5 以後的人沒這個問題，可以直接升級。</p>
+              <p>v3.1 是 debug 簽章，跟 v3.0 及更早版本的簽章不同，沒辦法直接覆蓋。請先到設定裡卸載舊版再安裝，停車紀錄和設定會一起清空。從 v2.3 或更早版本跳上來的一樣要先卸載。</p>
             </div>
           </details>
         </li>
@@ -675,7 +675,7 @@ section[id], .download{scroll-margin-top:88px}
             <tr><td>藍牙／鄰近裝置</td><td data-label="用途">偵測車機連上與斷線，這是整個 App 的觸發來源</td><td data-label="不給會">完全不會動作</td></tr>
             <tr><td>定位</td><td data-label="用途">斷線當下取一次座標，記住車停在哪</td><td data-label="不給會">只能記錄時間，沒有位置</td></tr>
             <tr><td>背景定位</td><td data-label="用途">App 沒開在畫面上時仍能取得座標</td><td data-label="不給會">App 關著時記不到停車位置</td></tr>
-            <tr><td>顯示在其他應用上層</td><td data-label="用途">Android 10 之後，App 在背景不能直接開啟其他 App 畫面；這個權限讓它能依序啟動你選的測速、導航與音樂。做法是先疊一個 1×1 的透明視窗，讓系統認為它在畫面上（不需要無障礙服務）</td><td data-label="不給會">自動開啟 App 失效，其他功能仍正常</td></tr>
+            <tr><td>顯示在其他應用上層</td><td data-label="用途">Android 10 之後，App 在背景不能直接開啟其他 App 畫面；這個權限讓它能依序啟動你選的測速、導航與音樂。做法是先疊一個 1×1 的透明視窗，讓系統認為它在畫面上；v3.1 起也可以在「自動開啟 App」開啟「無障礙服務（選用）」走另一條通道</td><td data-label="不給會">自動開啟 App 失效，其他功能仍正常</td></tr>
             <tr><td>通知</td><td data-label="用途">斷線確認時顯示「正在記錄停車位置…」，記錄完成時通知你，點一下直接進導航</td><td data-label="不給會">記錄照樣會存，但你不知道</td></tr>
             <tr><td>網路</td><td data-label="用途">只有地圖圖磚需要，其餘功能離線可用</td><td data-label="不給會">地圖空白，停車記錄不受影響</td></tr>
           </tbody>
@@ -751,6 +751,13 @@ section[id], .download{scroll-margin-top:88px}
           </div>
         </details>
         <details>
+          <summary>「無障礙服務（選用）」是什麼？一定要開嗎？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            <p>v3.1 新增的選用通道：開啟後，解鎖時會多一條由系統許可的方式來開啟你設定的 App。不開也能正常使用，會走原本「顯示在其他應用上層」的做法。</p>
+            <p>這個服務只負責送出「開啟 App」的指令，不會讀取或操作螢幕內容。系統設定頁顯示的無障礙警告是 Android 的標準提醒。</p>
+          </div>
+        </details>
+        <details>
           <summary>換手機的話，停車紀錄會帶過去嗎？<span class="plus" aria-hidden="true"></span></summary>
           <div class="answer">
             <p>不會。停車紀錄、照片與所有設定都只存在這一支手機的 App 資料裡，沒有帳號、沒有雲端同步。這是刻意的設計：不需要註冊，也不會有任何資料離開你的手機。</p>
@@ -766,7 +773,7 @@ section[id], .download{scroll-margin-top:88px}
           <summary>小米、三星、OPPO 這類手機要注意什麼？<span class="plus" aria-hidden="true"></span></summary>
           <div class="answer">
             <p>各家對「背景定位」的說法不同（例如「永遠允許」「一律允許」），選單位置也不一樣，App 只能給你方向，實際文字要自己找。</p>
-            <p>中國品牌（MIUI、ColorOS 等）常會額外攔截背景啟動，需要到「自啟動管理」把這支 App 加進允許清單，並把電池設為「不受限制」。</p>
+            <p>中國品牌（MIUI、ColorOS 等）常會額外攔截背景啟動，需要到「自啟動管理」把這支 App 加進允許清單，並把電池設為「不受限制」。v3.1 起，「自動開啟 App」裡有「電池最佳化（選用）」列可以直接跳過去設定，旁邊還有「App 資訊頁」按鈕。</p>
           </div>
         </details>
       </div>
@@ -780,16 +787,16 @@ section[id], .download{scroll-margin-top:88px}
         <h2>準備好讓上車下車少按幾個 App 了嗎</h2>
         <p>下載 APK 後直接安裝。第一次設定五分鐘，之後就交給藍牙。</p>
         <div style="margin-top:26px">
-          <a class="btn" href="https://github.com/yangbubu1978-web/carlink-site/releases/download/v3.0/CarLinkAssistant-v3.0-release.apk" target="_blank" rel="noopener">
+          <a class="btn" href="https://github.com/yangbubu1978-web/carlink-site/releases/download/v3.1/CarLinkAssistant-v3.1-debug.apk" target="_blank" rel="noopener">
             下載 APK
           </a>
           <p class="dl-source">檔案放在 GitHub，點了下載會直接開始</p>
         </div>
       </div>
       <div class="dl-facts">
-      <div><span>版本</span><b>v3.0 · 2026-12-16</b></div>
+      <div><span>版本</span><b>v3.1 · 2026-12-18</b></div>
       <div><span>系統需求</span><b>Android 8.0+</b></div>
-      <div><span>檔案大小</span><b>598 KB</b></div>
+      <div><span>檔案大小</span><b>696 KB</b></div>
       <div><span>費用</span><b>免費</b></div>
       <div><span>資料</span><b>只存本機</b></div>
       <div><span>上架狀態</span><b>自製工具，以 APK 安裝</b></div>
@@ -797,13 +804,13 @@ section[id], .download{scroll-margin-top:88px}
       </div>
 
       <details class="changelog">
-        <summary>更新紀錄（最新 v3.0 · 2026-12-16）</summary>
+        <summary>更新紀錄（最新 v3.1 · 2026-12-18）</summary>
         <ul>
           <li>
-            <span class="cl-head"><b class="cl-ver">v3.0</b><time class="cl-date" datetime="2026-12-16">2026-12-16</time></span>
+            <span class="cl-head"><b class="cl-ver">v3.1</b><time class="cl-date" datetime="2026-12-18">2026-12-18</time></span>
             <ul class="cl-items">
-              <li><b>新增「鎖定時自動點亮螢幕」開關（預設開啟）</b>：連上車機時，螢幕先短暫亮起 2.5 秒，讓臉部辨識自動解鎖；解鎖後直接依序啟動測速、音樂、導航。不想自動亮屏，可在「自動開啟 App」裡關掉。</li>
-              <li><b>解鎖後啟動更快</b>：偵測解鎖的間隔從 0.4 秒縮短到 0.3 秒，臉部辨識完成後幾乎零延遲就開始開啟 App。</li>
+              <li><b>新增「無障礙服務（選用）」</b>：在「自動開啟 App」多一列，可開啟系統綁定的無障礙服務，作為解鎖後從背景開啟 App 的另一條通道；服務只負責代送「開啟 App」，不讀取或操作螢幕內容。</li>
+              <li><b>新增「電池最佳化（選用）」</b>：一鍵前往系統的「允許在背景執行」設定，把 App 設成「不受限制」；旁邊的「App 資訊頁」按鈕方便 OPPO／OnePlus 再開自啟動。</li>
             </ul>
           </li>
         </ul>
